@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ห้องสมุดพาสเทล - หนังสือเล่มโปรด</title>
+    
+    <!-- Google Fonts: ฟอนต์สไตล์อบอุ่นและอ่านสบาย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Mali:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================
+           1. DESIGN SYSTEM & PASTEL PALETTE
+           ========================================== */
+        :root {
+            --bg-cream: #FAF6EE;
+            --card-bg: #FFFFFF;
+            --pastel-pink: #FADBD8;
+            --pastel-mint: #D4EFDF;
+            --pastel-yellow: #FCF3CF;
+            --pastel-lavender: #E8DAEF;
+            --text-main: #4A403A;
+            --text-muted: #7D746D;
+            --star-color: #F39C12;
+            --star-empty: #E0D8CE;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            color: var(--text-main);
+            font-family: 'Kanit', sans-serif;
+            line-height: 1.6;
+            padding: 2.5rem 1rem;
+        }
+
+        /* ==========================================
+           2. HEADER SECTION
+           ========================================== */
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        header h1 {
+            font-family: 'Mali', cursive;
+            font-size: 2.2rem;
+            color: #5D4037;
+            margin-bottom: 0.4rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 300;
+        }
+
+        /* ==========================================
+           3. CONTAINER & GRID (2x2 Desktop, 1 Col Mobile)
+           ========================================== */
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 2x2 บน Desktop */
+            gap: 2rem;
+        }
+
+        /* ==========================================
+           4. BOOK CARD COMPONENT
+           ========================================== */
+        .book-card {
+            background-color: var(--card-bg);
+            border-radius: 18px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+            border: 2px solid #F0EAE1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .book-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        /* ปกหนังสือ ขนาด 200x280 */
+        .book-cover {
+            width: 200px;
+            height: 280px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+            margin-bottom: 1.2rem;
+        }
+
+        .book-info {
+            width: 100%;
+            text-align: center;
+        }
+
+        .book-title {
+            font-family: 'Mali', cursive;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #3E2723;
+            margin-bottom: 0.2rem;
+        }
+
+        .book-author {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        /* ดาวรีวิว */
+        .star-rating {
+            color: var(--star-color);
+            font-size: 1.15rem;
+            margin-bottom: 1rem;
+            letter-spacing: 2px;
+        }
+
+        .star-rating .empty {
+            color: var(--star-empty);
+        }
+
+        /* ==========================================
+           5. ACCORDION (CSS Grid Slide Animation)
+           ========================================== */
+        .accordion-item {
+            width: 100%;
+            border-top: 1px dashed #E5DDD3;
+            padding-top: 0.8rem;
+            margin-top: auto; /* ดันลงด้านล่างสุดของ Card */
+        }
+
+        .accordion-btn {
+            width: 100%;
+            border: none;
+            padding: 0.65rem 1.2rem;
+            border-radius: 20px;
+            font-family: 'Kanit', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: opacity 0.2s ease, filter 0.2s ease;
+        }
+
+        .accordion-btn:hover {
+            filter: brightness(0.96);
+        }
+
+        .arrow-icon {
+            font-size: 0.75rem;
+            transition: transform 0.35s ease;
+            display: inline-block;
+        }
+
+        /* หมุนลูกศรเมื่อเปิด */
+        .arrow-icon.active {
+            transform: rotate(180deg);
+        }
+
+        /* สไลด์เปิด-ปิดด้วย CSS Grid Animation */
+        .accordion-content {
+            display: grid;
+            grid-template-rows: 0fr; /* เริ่มต้นซ่อน */
+            transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .accordion-content.open {
+            grid-template-rows: 1fr; /* ขยายเมื่อเปิด */
+        }
+
+        .accordion-inner {
+            overflow: hidden;
+        }
+
+        .summary-text {
+            font-size: 0.88rem;
+            color: #555;
+            text-align: left;
+            padding: 0.8rem 0.4rem 0.2rem 0.4rem;
+            line-height: 1.6;
+        }
+
+        /* คุมธีมสีพาสเทลแยกแต่ละ Card */
+        .card-1 .accordion-btn { background-color: var(--pastel-pink); color: #78281F; }
+        .card-2 .accordion-btn { background-color: var(--pastel-mint); color: #145A32; }
+        .card-3 .accordion-btn { background-color: var(--pastel-yellow); color: #7D6608; }
+        .card-4 .accordion-btn { background-color: var(--pastel-lavender); color: #4A235A; }
+
+        /* ==========================================
+           6. RESPONSIVE DESIGN (มือถือ 1 คอลัมน์)
+           ========================================== */
+        @media (max-width: 650px) {
+            .book-grid {
+                grid-template-columns: 1fr; /* 1 คอลัมน์บนมือถือ */
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            body {
+                padding: 1.5rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>📚 มุมหนังสือเล่มโปรด</h1>
+            <p>รวมวรรณกรรมอบอุ่นหัวใจในห้องสมุดสีพาสเทล</p>
+        </header>
+
+        <main class="book-grid">
+            <!-- เล่มที่ 1: ปาฏิหาริย์ร้านชำของคุณนามิยะ -->
+            <article class="book-card card-1">
+                <img class="book-cover" 
+                     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='280' viewBox='0 0 200 280'><defs><linearGradient id='sky1' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='%231b263b'/><stop offset='60%' stop-color='%23415a77'/><stop offset='100%' stop-color='%23e0a96d'/></linearGradient></defs><rect width='100%' height='100%' fill='url(%23sky1)'/><circle cx='160' cy='40' r='12' fill='%23fff3b0' opacity='0.9'/><circle cx='40' cy='30' r='1.5' fill='%23fff'/><circle cx='90' cy='50' r='1.2' fill='%23fff'/><circle cx='130' cy='25' r='1' fill='%23fff'/><rect x='20' y='140' width='160' height='110' fill='%233d2314' rx='4'/><rect x='30' y='160' width='50' height='45' fill='%23ffb703' opacity='0.85' rx='3'/><rect x='90' y='160' width='80' height='75' fill='%23f4a261' opacity='0.9' rx='2'/><rect x='30' y='215' width='25' height='35' fill='%232b1e16'/><path d='M15 140 L100 100 L185 140 Z' fill='%235c3d2e'/><rect x='130' y='195' width='12' height='18' fill='%23e63946' rx='2'/><text x='100' y='65' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='14' fill='%23ffffff'>ปาฏิหาริย์ร้านชำ</text><text x='100' y='85' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='11' fill='%23ffe3a8'>ของคุณนามิยะ</text></svg>" 
+                     alt="ปาฏิหาริย์ร้านชำของคุณนามิยะ">
+                <div class="book-info">
+                    <h2 class="book-title">ปาฏิหาริย์ร้านชำของคุณนามิยะ</h2>
+                    <p class="book-author">ผู้เขียน: ฮิงาชิโนะ เคโงะ</p>
+                    <div class="star-rating">★★★★★</div>
+                </div>
+                <div class="accordion-item">
+                    <button class="accordion-btn" onclick="toggleAccordion(this)">
+                        <span>อ่านเรื่องย่อ</span>
+                        <span class="arrow-icon">▼</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-inner">
+                            <p class="summary-text">
+                                เรื่องราวของหัวขโมย 3 คนที่เข้าไปหลบซ่อนตัวในร้านชำร้างนามิยะ และพบกับจดหมายปรึกษาปัญหาชีวิตที่ถูกส่งมาจากอดีตเมื่อ 30 ปีก่อน เกิดเป็นปาฏิหาริย์ผ่านช่องรับจดหมายที่เชื่อมโยงหัวใจของผู้คนเข้าด้วยกัน
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- เล่มที่ 2: หากแมวตัวนั้นหายไปจากโลกนี้ -->
+            <article class="book-card card-2">
+                <img class="book-cover" 
+                     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='280' viewBox='0 0 200 280'><rect width='100%' height='100%' fill='%23D4EFDF'/><rect x='30' y='30' width='80' height='100' fill='%23a2d2ff' rx='6'/><line x1='70' y1='30' x2='70' y2='130' stroke='%23ffffff' stroke-width='3'/><line x1='30' y1='80' x2='110' y2='80' stroke='%23ffffff' stroke-width='3'/><path d='M30 200 Q70 170 110 200 L110 280 L30 280 Z' fill='%23457b9d'/><circle cx='70' cy='160' r='20' fill='%23ffddd2'/><rect x='50' y='142' width='40' height='10' fill='%231d3557' rx='3'/><ellipse cx='145' cy='210' rx='20' ry='15' fill='%23f4a261'/><circle cx='160' cy='198' r='10' fill='%23f4a261'/><path d='M153 190 L158 180 L163 191 Z' fill='%23f4a261'/><path d='M160 190 L166 182 L169 193 Z' fill='%23f4a261'/><path d='M165 210 Q180 200 175 185' stroke='%23f4a261' stroke-width='4' fill='none' stroke-linecap='round'/><text x='100' y='55' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='13' fill='%23145A32'>หากแมวตัวนั้น</text><text x='100' y='75' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' fill='%23145A32'>หายไปจากโลกนี้</text></svg>" 
+                     alt="หากแมวตัวนั้นหายไปจากโลกนี้">
+                <div class="book-info">
+                    <h2 class="book-title">หากแมวตัวนั้นหายไปจากโลกนี้</h2>
+                    <p class="book-author">ผู้เขียน: คาวามุระ เกงกิ</p>
+                    <div class="star-rating">★★★★<span class="empty">☆</span></div>
+                </div>
+                <div class="accordion-item">
+                    <button class="accordion-btn" onclick="toggleAccordion(this)">
+                        <span>อ่านเรื่องย่อ</span>
+                        <span class="arrow-icon">▼</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-inner">
+                            <p class="summary-text">
+                                บุรุษไปรษณีย์หนุ่มผู้ป่วยเป็นโรคร้ายแรงระยะสุดท้าย ได้รับข้อเสนอจากปีศาจว่าสามารถต่อชีวิตเพิ่มได้ทีละวัน โดยมีเงื่อนไขแลกเปลี่ยนว่าจะต้องทำให้สิ่งของหนึ่งอย่างหายไปจากโลกนี้อย่างสมบูรณ์
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- เล่มที่ 3: เพียงชั่วเวลากาแฟยังกรุ่น -->
+            <article class="book-card card-3">
+                <img class="book-cover" 
+                     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='280' viewBox='0 0 200 280'><rect width='100%' height='100%' fill='%23FCF3CF'/><ellipse cx='100' cy='230' rx='70' ry='15' fill='%23e9c46a'/><ellipse cx='100' cy='180' rx='45' ry='10' fill='%23ddb892'/><path d='M65 180 C65 215 135 215 135 180 Z' fill='%23ffffff' stroke='%23b08968' stroke-width='2'/><path d='M135 185 C150 185 150 200 135 203' stroke='%23b08968' stroke-width='3' fill='none'/><ellipse cx='100' cy='180' rx='32' ry='6' fill='%236f4e37'/><path d='M85 165 Q95 150 88 135 T95 110' stroke='%23ffffff' stroke-width='3' fill='none' opacity='0.7'/><path d='M100 165 Q110 150 103 135 T110 110' stroke='%23ffffff' stroke-width='3' fill='none' opacity='0.7'/><circle cx='100' cy='85' r='28' fill='%23fff' stroke='%23b08968' stroke-width='2'/><line x1='100' y1='85' x2='100' y2='68' stroke='%237D6608' stroke-width='2'/><line x1='100' y1='85' x2='112' y2='85' stroke='%237D6608' stroke-width='2'/><text x='100' y='32' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='13' fill='%237D6608'>เพียงชั่วเวลา</text><text x='100' y='50' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' fill='%237D6608'>กาแฟยังกรุ่น</text></svg>" 
+                     alt="เพียงชั่วเวลากาแฟยังกรุ่น">
+                <div class="book-info">
+                    <h2 class="book-title">เพียงชั่วเวลากาแฟยังกรุ่น</h2>
+                    <p class="book-author">ผู้เขียน: คาวากุจิ โทชิคาซึ</p>
+                    <div class="star-rating">★★★★★</div>
+                </div>
+                <div class="accordion-item">
+                    <button class="accordion-btn" onclick="toggleAccordion(this)">
+                        <span>อ่านเรื่องย่อ</span>
+                        <span class="arrow-icon">▼</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-inner">
+                            <p class="summary-text">
+                                ณ ร้านกาแฟเล็กๆ ในโตเกียวที่มีตำนานเล่าว่า มีเก้าอี้ตัวหนึ่งที่พาคุณย้อนกลับไปในอดีตได้ แต่มีกฎเหล็กสำคัญที่สุดคือ คุณต้องย้อนเวลาและดื่มกาแฟให้หมดก่อนที่กาแฟถ้วยนั้นจะเย็นลง
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- เล่มที่ 4: โต๊ะโตะจัง เด็กหญิงข้างหน้าต่าง -->
+            <article class="book-card card-4">
+                <img class="book-cover" 
+                     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='280' viewBox='0 0 200 280'><rect width='100%' height='100%' fill='%23E8DAEF'/><rect x='20' y='70' width='160' height='130' fill='%23cdb4db' rx='15'/><rect x='35' y='85' width='130' height='100' fill='%23bde0fe' rx='8'/><circle cx='100' cy='140' r='22' fill='%23ffddd2'/><path d='M75 135 C75 110 125 110 125 135 C125 120 75 120 75 135 Z' fill='%236c584c'/><circle cx='92' cy='138' r='2' fill='%23333'/><circle cx='108' cy='138' r='2' fill='%23333'/><path d='M95 148 Q100 153 105 148' stroke='%23e63946' stroke-width='2' fill='none'/><path d='M70 200 Q100 170 130 200 L130 240 L70 240 Z' fill='%23ffb5a7'/><circle cx='30' cy='240' r='8' fill='%23ffc6ff'/><circle cx='50' cy='250' r='10' fill='%23fffffc'/><circle cx='160' cy='245' r='9' fill='%23ffc6ff'/><text x='100' y='35' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='15' fill='%234A235A'>โต๊ะโตะจัง</text><text x='100' y='53' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='11' fill='%234A235A'>เด็กหญิงข้างหน้าต่าง</text></svg>" 
+                     alt="โต๊ะโตะจัง เด็กหญิงข้างหน้าต่าง">
+                <div class="book-info">
+                    <h2 class="book-title">โต๊ะโตะจัง เด็กหญิงข้างหน้าต่าง</h2>
+                    <p class="book-author">ผู้เขียน: คุโรยานางิ เท็ตสึโกะ</p>
+                    <div class="star-rating">★★★★<span class="empty">☆</span></div>
+                </div>
+                <div class="accordion-item">
+                    <button class="accordion-btn" onclick="toggleAccordion(this)">
+                        <span>อ่านเรื่องย่อ</span>
+                        <span class="arrow-icon">▼</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-inner">
+                            <p class="summary-text">
+                                เรื่องราวอันน่ารักสะท้อนใจของเด็กหญิงโต๊ะโตะจังผู้ถูกไล่ออกจากโรงเรียนเดิมเพราะความแสนซน จนกระทั่งได้ย้ายมาอยู่โรงเรียนโทโมเอะ ที่สอนหนังสือบนตู้รถไฟเก่าและมีคุณครูใหญ่ผู้เข้าใจเด็กทุกคน
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </main>
+    </div>
+
+    <!-- JavaScript สำหรับควบคุมการเปิด-ปิด Accordion และลูกศร -->
+    <script>
+        function toggleAccordion(button) {
+            // ค้นหา accordion-content และ arrow-icon ของ Card ใบนั้น
+            const content = button.nextElementSibling;
+            const arrow = button.querySelector('.arrow-icon');
+
+            // สลับสถานะเปิด-ปิด class
+            content.classList.toggle('open');
+            arrow.classList.toggle('active');
+        }
+    </script>
+</body>
+</html>
